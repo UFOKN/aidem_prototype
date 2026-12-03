@@ -133,7 +133,7 @@ ASSETS_OUT = ROOT / "public" / "assets"
 # extracted for the footprint of the flood rasters (plus TERRAIN_DETAIL_PADDING),
 # up to TERRAIN_FULL_MAXZOOM, into build/terrain-z15.pmtiles (the dam is sized
 # from it). The published terrain.pmtiles is cut from that to stay under
-# GitHub's 100 MB file limit (GitHub Pages): z0 to TERRAIN_COARSE_MAXZOOM over
+# GitHub's 100 MB file limit: z0 to TERRAIN_COARSE_MAXZOOM over
 # the padded bbox (horizon in tilted views), up to TERRAIN_DETAIL_MAXZOOM over the
 # detail bbox, which covers everywhere the map can pan. About 70 MB. Each zoom
 # must be complete over the detail bbox: MapLibre draws a missing tile as blank

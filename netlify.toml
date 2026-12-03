@@ -1,0 +1,4 @@
+[build]
+  publish = "public"
+  # Netlify's URL is the site's main address; the pages' canonical and social tags need it absolute.
+  command = "sed -i \"s|__SITE_URL__|$URL|g\" public/index.html public/em/index.html"

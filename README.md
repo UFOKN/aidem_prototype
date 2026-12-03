@@ -56,4 +56,4 @@ PMTiles needs HTTP range requests, so don't use `python -m http.server`.
 
 ## Deploy
 
-`public/` is published to GitHub Pages by `.github/workflows/pages.yml` on every push to `main` (repository settings: Pages, source "GitHub Actions"). Paths are relative, so the site works under `/aidem_prototype/`. GitHub rejects files over 100 MB: the build warns if `terrain.pmtiles` grows past that.
+Netlify publishes `public/` on every push to `main` (`netlify.toml`). Its build command replaces `__SITE_URL__` in the two pages' canonical and social preview tags with Netlify's `URL`, the site's main address, so locally those tags keep the placeholder. GitHub rejects files over 100 MB: the build warns if `terrain.pmtiles` grows past that.
