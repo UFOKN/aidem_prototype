@@ -1469,7 +1469,7 @@
         return Math.round(v / step) * step;
       };
       const n = (v) => roundCount(v).toLocaleString("en-US");
-      // Facility counts are never rounded (there are few and each one matters), nor is the structures likely to collapse figure
+      // Facility counts are never rounded (there are few and each one matters)
       const nFac = (v) => Math.round(v).toLocaleString("en-US");
       const first = (t) => impacts.buildings[t].first_affected;
 
@@ -1738,7 +1738,7 @@
           label: "Flooding",
           title: "Flooding",
           html: () =>
-            `<h3>Scenario</h3><div class="facts">${floodTables(nFac(sum("All_Collps")))}</div>${floodLayersHtml()}`,
+            `<h3>Scenario</h3><div class="facts">${floodTables()}</div>${floodLayersHtml()}`,
         },
         {
           id: "risk",

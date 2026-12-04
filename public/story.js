@@ -465,7 +465,7 @@ function sidebarHtml() {
   return `<div class="scroll">
     <section>
     <h2>Flood modeling</h2>
-    ${floodTables(n(Object.keys(ZONES).reduce((a, z) => a + app.zoneStats(+z).All_Collps, 0)))}
+    ${floodTables()}
     </section>
     <section class="indirect" hidden></section></div>`;
 }
