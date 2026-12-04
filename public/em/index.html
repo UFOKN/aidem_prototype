@@ -1827,7 +1827,7 @@
       </div>`,
         )
         .join("")}`;
-      // The uploaded EAP as a card; Remove takes the story back to before the upload
+      // The uploaded EAP as a card
       const uploadedHtml = `<div class="doc-card">
       <svg class="doc-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 2h8l5 5v15H6z M14 2v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
       <div class="doc-name"><strong>Cambria County EAP</strong><span>Uploaded</span></div>
@@ -1899,15 +1899,10 @@
       report.addEventListener("click", (e) => {
         if (e.target.closest(".upload-eap")) upload();
       });
-      // Removing the EAP: back to the Local context step, before the upload
       report.addEventListener("click", (e) => {
         if (!e.target.closest(".remove-eap")) return;
-        const eapStep = STEPS.findIndex((st) => st.page === "eap") + 1;
         uploaded = false;
-        if (location.hash === `#${eapStep}`) {
-          render();
-          syncCard();
-        } else location.hash = eapStep;
+        openPage(page, { replace: true });
       });
       report.addEventListener("click", (e) => {
         const cell = e.target.closest(".zone-columns [data-zone]");
@@ -2308,15 +2303,8 @@
           length: modal.dataset.length,
         });
       });
-      // "Notify" under a zone's column: the Evacuation notices tab, in its
-      // story step (if already in that step, just the tab)
       report.addEventListener("click", (e) => {
-        if (!e.target.closest(".create-notice")) return;
-        const planStep = STEPS.findIndex((st) => st.page === "plan");
-        if (step === planStep) {
-          page = "plan";
-          render();
-        } else location.hash = planStep + 1;
+        if (e.target.closest(".create-notice")) openPage("plan");
       });
       report.addEventListener("click", (e) => {
         const del = e.target.closest(".notice .delete");
@@ -2358,8 +2346,6 @@
       async function upload() {
         const box = report.querySelector(".upload:not(.done):not(.busy)");
         if (!box) return;
-        const at = step,
-          atPage = page;
         box.classList.add("busy");
         box.innerHTML = `<p>Uploading Cambria County EAP</p><div class="progress"><div></div></div>`;
         await wait(50);
@@ -2367,8 +2353,12 @@
         await wait(1400);
         box.innerHTML = `<div class="spinner" aria-hidden="true"></div><p>Processing</p>`;
         await wait(1200);
-        if (step !== at || page !== atPage) return; // the reader left meanwhile
-        location.hash = at + 2; // the next step is the uploaded state
+        if (uploaded) return;
+        uploaded = true;
+        // Kept if the reader left meanwhile; only the EAP page moves the story on
+        if (page === "eap") openPage("eap", { replace: true });
+        else syncCard(); // the next button, now past the upload
+        if (page === null) render(); // unlocks Evacuation notices
       }
       // A new notice to a facility, in the evacuation zone it lies in
       function notifyFacility(name) {
@@ -2447,23 +2437,26 @@
         flood = "arrival_first"; // the flooding page's layer, kept between visits; opens on its first card
       let floodBox = null, legendBox = null, layerPanel = null; // map overlays, made with the map
       // The open page (a SECTIONS id, null for the overview). Not in the URL:
-      // the URL holds the story step (#1, #2), and each step opens its page.
+      // the URL holds the story step (#1, #2). Opening a page moves the story
+      // to that page's step; the overview keeps the step it had.
       let page = null;
       let mapEvacKey; // what the map was last set for (syncMap)
       report.addEventListener("click", (e) => {
         const a = e.target.closest("a[data-page]");
         if (!a) return;
         e.preventDefault();
-        // Opening Flooding or Impacts from the overview moves the story to the step that shows it
-        const to = STEPS.findIndex((s) => s.page === a.dataset.page);
-        if (a.dataset.page && ["flooding", "risk"].includes(a.dataset.page) && to > step) {
-          location.hash = to + 1;
-          return;
-        }
-        page = a.dataset.page || null;
         riskRow = null;
-        render();
+        openPage(a.dataset.page || null);
       });
+      // The EAP page has two steps, before and after the upload
+      function openPage(id, { replace = false } = {}) {
+        if (id === null) {
+          page = null; // the overview keeps the step
+          return render();
+        }
+        const to = id === "eap" ? EAP_STEP + (uploaded ? 1 : 0) : STEPS.findIndex((s) => s.page === id);
+        setStep(to, { page: id, replace });
+      }
       // The question field (agent/ask.js), made once so it survives render().
       // An answer that is about a facility or a place shows it on the map.
       const prompts = await fetch("./prompts.json")
@@ -2517,7 +2510,8 @@
       }
 
       // --- Story card: steps in the URL (#1, #2), so back goes to the
-      // previous step. Each step sets the page it shows.
+      // previous step. Each step sets the page it shows; steps after the
+      // upload bring the EAP in, and it stays in on earlier steps.
       const STEPS = [
         {
           title: "Emergency managers",
@@ -2577,18 +2571,28 @@
         },
       ];
       let step = 0;
+      const EAP_STEP = STEPS.findIndex((s) => s.page === "eap"); // before the upload
       const card = document.querySelector(".card"),
         cardUi = storyCard(card);
-      function goStep() {
-        step = Math.min(
-          Math.max((parseInt(location.hash.slice(1)) || 1) - 1, 0),
-          STEPS.length - 1,
-        );
-        page = STEPS[step].page;
-        uploaded = STEPS[step].uploaded === true;
+      // Sets the whole state for step i and writes it to the URL; the hash is
+      // only read on load and on back/forward. The page is the step's own
+      // unless the reader opened another.
+      // replace: an upload or removal, which back shouldn't revisit.
+      function setStep(i, { page: p = STEPS[i].page, replace = false } = {}) {
+        if (STEPS[i].uploaded) uploaded = true;
+        else if (i === EAP_STEP && uploaded) {
+          i = EAP_STEP + 1; // the EAP is in: its step after the upload
+          replace = true;
+        }
+        step = i;
+        page = p;
+        if (location.hash !== `#${i + 1}`)
+          history[replace ? "replaceState" : "pushState"](null, "", `#${i + 1}`);
         render();
         syncCard();
       }
+      const urlStep = () =>
+        Math.min(Math.max((parseInt(location.hash.slice(1)) || 1) - 1, 0), STEPS.length - 1);
       function syncCard() {
         const st = STEPS[step];
         cardUi.change(() => {
@@ -2596,26 +2600,25 @@
           card.querySelector(".content").innerHTML = st.text
             .map((t) => `<p>${t}</p>`)
             .join("");
-          card.querySelector(".next").textContent = st.next ?? "";
+          card.querySelector(".next").textContent = step === EAP_STEP && uploaded ? "Next →" : st.next ?? "";
           card.querySelector(".next").hidden = !st.next;
         });
       }
-      addEventListener("hashchange", goStep);
-      goStep();
+      // Back/forward and a hash typed into the address bar
+      addEventListener("popstate", () => setStep(urlStep(), { replace: true }));
+      setStep(urlStep(), { replace: true });
 
-      // --- Story card (story 3's first step)
-      // Next goes straight to the next step: its page swipes in (render)
-      function advance() {
-        location.hash = step + 2;
-      }
+      // --- Story card: Next goes straight to the next step, its page swipes in (render)
       card.querySelector(".next").addEventListener("click", () => {
-        if (STEPS[step].page === "eap" && !uploaded)
-          upload(); // the EAP first
-        else if (step < STEPS.length - 1) advance();
+        if (step === EAP_STEP && !uploaded) {
+          if (page !== "eap") setStep(EAP_STEP); // the reader went to the overview
+          upload();
+        } else if (step < STEPS.length - 1) setStep(step + 1);
       });
       card.querySelector(".prev").addEventListener("click", () => {
         if (step === 0) location.href = "../#5";
-        else location.hash = step;
+        // The step before the upload is skipped while the EAP is in
+        else setStep(step - 1 === EAP_STEP && uploaded ? EAP_STEP - 1 : step - 1);
       });
       card
         .querySelector(".start-over")
