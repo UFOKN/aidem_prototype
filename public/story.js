@@ -439,7 +439,7 @@ function facilityHtml(p) {
   const inLinks = p.links.filter((l) => l.to === p.name), outLinks = p.links.filter((l) => l.from === p.name);
   const status = p.tier === 1 ? `Flooded (${p.depth_ft} ft)` : `Loses ${p.services}`;
   return `<div class="detail">
-    <button class="btn back" data-variant="ghost" data-size="sm">← Summary</button>
+    <button class="btn back" data-variant="ghost" data-size="sm"><span class="arrow">←</span> Summary</button>
     <section>
       <h2>${facilityName(p.name)}</h2>
       <table>
@@ -538,7 +538,7 @@ function allImpactsHtml(pending = false) {
   // Step 2 shows only the flooded row; the other rows wait hidden with their
   // number (data-value) until "Calculate cascading impacts" below the table
   const pendingRow = (t, value) => `<tr class="pending" hidden><td>${swatch(t.i)}${IMPACT_TIERS[t.i].label}</td><td data-value="${value}"></td></tr>`;
-  const peopleRows = tiers.map((t) => (waits(t) ? pendingRow(t, n(t.pop_day)) : `<tr><td>${swatch(t.i)}${t.i === 1 ? "In the flood zone" : IMPACT_TIERS[t.i].label}</td><td>${n(t.pop_day)}</td></tr>`)); // people: the flooded tier reads "In the flood zone"
+  const peopleRows = tiers.map((t) => (waits(t) ? pendingRow(t, n(t.pop_day)) : `<tr><td>${swatch(t.i)}${IMPACT_TIERS[t.i].label}</td><td>${n(t.pop_day)}</td></tr>`)); // people: the flooded tier reads "In the flood zone"
   const structureRows = tiers.map((t) => waits(t) ? pendingRow(t, n(t.count)) : `<tr data-tier="str-${t.key}">${tierCell(t)}<td>${n(t.count)}</td></tr>`
     + (useByTier?.[t.key] ?? []).map((u) => `<tr class="use" data-tier="str-${t.key}" hidden><td>${u.use}</td><td>${n(u.buildings)}</td></tr>`).join(""));
   const facilityRows = tiers.map((t) => waits(t) ? pendingRow(t, facCount(t.i) ? n(facCount(t.i)) : "–") : `<tr data-tier="fac-${t.key}">${tierCell(t)}<td>${num(facCount(t.i))}</td></tr>`
