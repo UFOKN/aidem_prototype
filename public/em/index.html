@@ -927,11 +927,11 @@
         min-width: 0;
         padding-right: 20px;
       }
-      /* Delete, top right; looks like the bell on the risk timeline */
+      /* Edit, top right; looks like the bell on the risk timeline */
       .notice {
         position: relative;
       }
-      .notice .delete {
+      .notice .edit {
         position: absolute;
         right: 8px;
         top: 8px;
@@ -949,11 +949,11 @@
         opacity: 0;
         transition: opacity 0.15s ease;
       }
-      .notice:hover .delete,
-      .notice:focus-within .delete {
+      .notice:hover .edit,
+      .notice:focus-within .edit {
         opacity: 1;
       }
-      .notice .delete:hover {
+      .notice .edit:hover {
         background: var(--line);
       }
       .notice .title {
@@ -1143,7 +1143,7 @@
       }
       .notice-modal .select [role="heading"] {
         padding: 8px 8px 4px;
-        font-size: var(--fs-12);
+        font-size: var(--fs-14);
         color: var(--text-3);
       }
       .notice-modal .select [role="option"] {
@@ -1255,7 +1255,7 @@
       }
       .notice-modal .preview .text {
         margin: 0;
-        font-size: var(--fs-16);
+        font-size: var(--fs-18);
         line-height: 1.5;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
@@ -1267,10 +1267,11 @@
         -webkit-box-decoration-break: clone;
         box-decoration-break: clone;
       }
+      /* The sources for the parts' order, under the preview box */
       .notice-modal .order {
-        margin: 0;
-        font-size: var(--fs-16);
-        line-height: 24px;
+        margin: 8px 0 0;
+        font-size: var(--fs-14);
+        line-height: 1.4;
         color: var(--text-3);
       }
       .notice-modal .preview .count {
@@ -1281,6 +1282,15 @@
       }
       .notice-modal .preview .count.warn {
         color: var(--danger);
+      }
+      /* Delete on the left, apart from the others, in red */
+      .notice-modal .btn.delete-notice[data-variant] {
+        margin-right: auto;
+        border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+        color: var(--danger);
+      }
+      .notice-modal .btn.delete-notice[data-variant]:hover {
+        background: color-mix(in srgb, var(--danger) 8%, transparent);
       }
       .notice-modal .actions {
         display: flex;
@@ -1815,7 +1825,7 @@
         ],
       };
       const noticeCard = (title, body, kind = "", parts = null) =>
-        `<div class="notice ${kind}" role="button" tabindex="0" aria-label="Edit: ${title}"${parts ? ` data-parts="${JSON.stringify(parts).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"` : ""}><img class="notice-icon" src="${kind === "order" ? "evac-order.svg" : "notice-orange.svg"}" alt="" width="46" height="40"><div class="notice-main"><h4 class="title">${title}</h4><p class="body">${body}</p></div><button class="delete" aria-label="Delete notice" title="Delete notice"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div>`;
+        `<div class="notice ${kind}" role="button" tabindex="0" aria-label="Edit: ${title}"${parts ? ` data-parts="${JSON.stringify(parts).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"` : ""}><img class="notice-icon" src="${kind === "order" ? "evac-order.svg" : "notice-orange.svg"}" alt="" width="46" height="40"><div class="notice-main"><h4 class="title">${title}</h4><p class="body">${body}</p></div><button class="edit" tabindex="-1" aria-label="Edit notice" title="Edit notice"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415"/><path d="M16 5l3 3"/></svg></button></div>`;
       // Your notices, per zone (story 3's plan page without its zone table)
       const noticesHtml = () => `
       ${zones
@@ -1823,7 +1833,7 @@
           (p) => `<div class="notice-zone" data-zone="${p.Zone}">
         <h3>${zoneLabel(p)}</h3>
         <div class="notices">${NOTICES[p.Zone].map(([t, b, k, parts]) => noticeCard(t, b, k, parts)).join("")}</div>
-        <button class="add-notice new-notice" aria-label="Add notice" title="Add notice"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M9 12h6" /><path d="M12 9v6" /></svg></button>
+        <button class="add-notice new-notice" aria-label="Add notice" title="Add notice"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M9 12h6" /><path d="M12 9v6" /></svg></button>
       </div>`,
         )
         .join("")}`;
@@ -2108,10 +2118,10 @@
             <textarea class="textarea" name="${q.key}" rows="1">${esc(parts[q.key] ?? "")}</textarea>
             ${q.key in DATA ? `<span class="data" data-key="${q.key}"${DATA[q.key] ? "" : " hidden"}>${DATA[q.key]}</span>` : ""}
           </label>`,
-          ).join("")}<p class="order"></p></div>
-          <div class="preview-col"><span class="head">Preview</span><div class="preview" aria-live="polite"><p class="text"></p><p class="count"></p></div></div>
+          ).join("")}</div>
+          <div class="preview-col"><span class="head">Preview</span><div class="preview" aria-live="polite"><p class="text"></p><p class="count"></p></div><p class="order">Order follows FEMA’s Integrated Public Alert &amp; Warning System (IPAWS) Guidance and Techniques for Sending Successful Alerts, Warnings, and Notifications (June 2023) and USACE’s EP 1110-2-17 by D. S. Mileti and J. H. Sorensen (2019) titled A Guide to Public Alerts and Warnings for Dam and Levee Emergencies.</p></div>
         </div>
-        <div class="actions"><button value="cancel" class="btn cancel" data-variant="outline">Cancel</button><button value="save" class="btn save" data-variant="outline">Save draft</button><button value="publish" class="btn publish">Publish</button></div>
+        <div class="actions"><button value="delete" class="btn delete-notice" data-variant="outline">Delete</button><button value="save" class="btn save" data-variant="outline">Save draft</button><button value="publish" class="btn publish">Publish</button></div>
       </form>`;
         modal.dataset.length = length;
         modal.dataset.zone = z;
@@ -2168,13 +2178,12 @@
           .filter((k) => parts[k].trim())
           .map((k) => `<span class="seg" style="--part:${PARTS.find((q) => q.key === k).color}">${esc(parts[k].trim())}</span>`)
           .join(" ");
-        modal.querySelector(".order").textContent = "Order follows FEMA best practices";
         // The fields follow the order the length calls for
         const box = modal.querySelector(".parts");
         const fields = l.order.map((k) => box.querySelector(`textarea[name="${k}"]`).closest(".part"));
         if (fields.some((el, i) => box.querySelectorAll(".part")[i] !== el)) {
           const from = new Map(fields.map((el) => [el, el.getBoundingClientRect().top]));
-          fields.forEach((el) => box.insertBefore(el, box.querySelector(".order")));
+          box.append(...fields);
           // Each field slides from where it was to where it is now
           if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
             for (const el of fields) {
@@ -2254,6 +2263,8 @@
         setTimeout(() => t.remove(), 5000);
       }
       modal.addEventListener("submit", (e) => {
+        // Delete: the notice goes (a new one is simply not added)
+        if (e.submitter?.value === "delete") return void editing?.remove();
         const publish = e.submitter?.value === "publish";
         if (!publish && e.submitter?.value !== "save") return;
         if (publish) e.preventDefault(); // it closes itself, after flying off
@@ -2307,8 +2318,6 @@
         if (e.target.closest(".create-notice")) openPage("plan");
       });
       report.addEventListener("click", (e) => {
-        const del = e.target.closest(".notice .delete");
-        if (del) return del.closest(".notice").remove();
         const edit = e.target.closest(".notice");
         if (edit)
           return openNotice({
